@@ -1,6 +1,6 @@
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-  vite-plus: 1.6.0
+  vite-plus: 1.7.0
 minimumReleaseAgeExclude:
   - "@deepseek-ai/cordis@4.0.5"
   - "@deepseek-ai/cordis@4.0.6-alpha.1"
@@ -29,6 +29,10 @@ minimumReleaseAgeExclude:
   - "@deepseek-ai/dsh-web@0.2.2-alpha.2"
   - "@deepseek-ai/schemastery@3.18.5"
   - ultracite@8.1.0
+# vite-plus bundles its own vitest (1.7.0 bundles 5.1.0) and the coverage
+# provider asserts equality at startup: `vp test --coverage` refuses to run when
+# @vitest/coverage-v8 is a different minor. Bumping the provider alone breaks the
+# gate, so vitest and @vitest/coverage-v8 move together with vite-plus.
 overrides:
   vite@*: "catalog:"
   # Advisory floors for transitive copies the @deepseek-ai host packages carry:
