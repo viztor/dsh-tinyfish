@@ -31,6 +31,7 @@ jobs:
       - run: pnpm exec vp check
       - run: pnpm exec vp test --coverage
       - run: node scripts/check.ts
+      - run: pnpm run check:dead-code
       # The real APIs. Non-blocking here too, which is a change of mind from the
       # version that put it in `verify` on the reasoning that publishing a
       # provider that cannot reach its API is the worst outcome. That reasoning

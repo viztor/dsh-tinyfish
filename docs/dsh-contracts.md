@@ -2,7 +2,7 @@
 
 Every claim here was read out of the installed harness, not inferred from convention. Where a fact was checked by running something, the command is recorded. Read this before changing the manifest, the config row, or the provider registration — each section is a contract that a change can break.
 
-Installed runtime for all of it: **DSH 0.2.2-alpha.2**, `@deepseek-ai/cordis` 4.0.6-alpha.1. The packages live in the pnpm store; `scripts/check.ts` resolves them the same way the plugin does. The five `@deepseek-ai/dsh-*` devDependencies are pinned to that same version, one exact pin each: the surface checks in `scripts/check.ts` read their types, so a devDep left behind makes them assert the previous release's surfaces and pass.
+Installed runtime for all of it: **DSH 0.2.3-alpha.4**, `@deepseek-ai/cordis` 4.2.0-alpha.3. The packages live in the pnpm store; `scripts/check.ts` resolves them the same way the plugin does. The five `@deepseek-ai/dsh-*` devDependencies are pinned to that same version, one exact pin each: the surface checks in `scripts/check.ts` read their types, so a devDep left behind makes them assert the previous release's surfaces and pass — which is why that check also asserts the version each package resolved to, not merely that resolution succeeded. `@deepseek-ai/cordis` is pinned separately, to the version that DSH release depends on (`~4.2.0-alpha.3` here) — it is versioned on its own line, and the harness packages peer on it, so a stale devDep would resolve a second cordis and give the plugin two type identities.
 
 ## The manifest is one object, two independent readers
 
@@ -52,7 +52,7 @@ A non-insert patch is matched by **`id`**. `name` is optional, and when present 
 
 ### `dsh.compatibility` is metadata, not a contract
 
-`dsh.compatibility` — and the `dshReleases` map inside it — is read **nowhere in the harness**: no code reads the field, and `dshReleases` appears nowhere in it. DSH's own compatibility machinery is a separate mechanism — `evaluatePluginCompatibility` checks `peerDependencies`, and exemptions are recorded in the profile's `compatibility.json` — so the two are not to be confused. It is consumer-facing metadata for catalogs that want an explicit per-release verdict instead of a peer range. No behaviour in this package depends on it, and a wrong verdict there cannot break an install: the peer range plus `scripts/check.ts` are what actually guard compatibility.
+`dsh.compatibility` — and the `dshReleases` map inside it — is read **nowhere in the harness**: no code reads the field, and `dshReleases` appears nowhere in it. DSH's own compatibility machinery is a separate mechanism — `evaluatePluginCompatibility` in `dsh-app-boot` reads `engines.dsh` when the manifest declares one (that range then decides alone) and otherwise checks every `@deepseek-ai/dsh` / `@deepseek-ai/dsh-*` peer, matching either with `semver.satisfies(runtime, range, { includePrerelease: true })`, and exemptions are recorded in the profile's `compatibility.json` — so the two are not to be confused. It is consumer-facing metadata for catalogs that want an explicit per-release verdict instead of a range. No behaviour in this package depends on it, and a wrong verdict there cannot break an install: `engines.dsh` is what the loader reads, and `scripts/check.ts` keeps that range, the peers and the map in agreement.
 
 ## The web seam
 
@@ -251,8 +251,16 @@ Components come from `@deepseek-ai/dsh-client-ui-primitives`: `SettingsForm` (`{
 
 Client packages are bundled with **tsdown** (`scripts.bundle`), which is what `vp pack` already is, and emit a `window.__ModuleLoader__.load({ id, factory })` wrapper. Their manifest declares `dsh.client.inject`, `dsh.client.platform: "web"`, and a `./client` export.
 
+This package imports `@deepseek-ai/dsh-client-ui-primitives` from its **package root**, not from `<package>/client`. That is deliberate: `0.2.3-alpha.2` turned the host's `ui-slots`, `ui-primitives` and `ui-dockkit` into `immediately` dynamic plugin packages and made `<package>/client` the recommended specifier, but it keeps the root and `/client` spellings equivalent in the browser and merges their declarations for TypeScript. The rc channel cannot use `/client` at all — `dsh-client-ui-primitives@0.2.2-rc.5` exports only `.` (checked against its published `exports` map), so a `/client` import would not resolve there. The root spelling is the only one that builds against both channels.
+
+`@deepseek-ai/dsh-client-store` is a devDependency that **nothing in `src/` imports**, and `knip.json` lists it under `ignoreDependencies` for that reason. It is not dead: the primitives' `form-model.d.ts` imports `type SnapshotStore` from it, and the primitives declare it as neither a dependency nor a peer, so TypeScript resolves it out of this package's own `node_modules`. Remove it and `model.bind(projection)` in `src/settings-page.tsx` resolves to TypeScript's `error` type, which the type-aware lint then reports as six `no-unsafe-*` errors. A direct `import type` purely to satisfy knip would be a claim that this code uses the type; it does not — it consumes a declaration that leaks it.
+
 ## Runtime compatibility
 
-The loader checks only peers named `@deepseek-ai/dsh` or `@deepseek-ai/dsh-*`; `@deepseek-ai/cordis` is not checked. `workspace:^`/`~`/`*` mean "current runtime" and always pass; any other range goes through `semver.satisfies(runtime, range, { includePrerelease: true })`.
+The loader reads `engines.dsh` when the manifest declares one; that range then decides alone and `peerDependencies` are ignored. Without it, every peer named `@deepseek-ai/dsh` or `@deepseek-ai/dsh-*` must match, and `@deepseek-ai/cordis` is never checked. Both go through `semver.satisfies(runtime, range, { includePrerelease: true })`, and for peers only `workspace:^`/`~`/`*` mean "current runtime" and always pass (they are an unmet requirement in `engines.dsh`).
+
+npm resolves the same peer ranges at install time with the **default** semantics instead: there a prerelease matches only when the range carries a prerelease on the same major.minor.patch. That is why the engine, the `dsh.compatibility.dsh` range and the peers are one union string with a clause per patch line — it is the only shape that a consumer `npm install` resolves the same way the loader does. Each clause stops before the line it does not describe (`>=0.2.3-0 <0.2.4-0`), so the next patch line needs its own clause before it is claimed.
 
 Both wrong answers have shipped here and both are guarded in `scripts/check.ts`: an **exact pin** orphans the plugin on every DSH prerelease, and **`workspace:^`** satisfies the loader while making `npm install` answer EUNSUPPORTEDPROTOCOL.
+
+Verified against both published channels on 2026-12-07: `0.2.2-rc.5` (npm `latest`/`next`, cordis 4.1.0) and `0.2.3-alpha.4` (npm `alpha`, cordis 4.2.0-alpha.3), each by pinning all five `@deepseek-ai/dsh-*` devDependencies and running `release:gate` with `NODE_PATH` unset, so nothing resolved through the running installation. `0.2.3-alpha.3` is admitted by the range but `unknown` — nothing has run against it.

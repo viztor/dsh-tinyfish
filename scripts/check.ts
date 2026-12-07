@@ -347,6 +347,20 @@ const REQUIRED: Record<string, [RegExp, string][] | undefined> = {
 
 const surfacesBefore = failures.length;
 let surfacesChecked = 0;
+/**
+ * Resolve from this repository's `node_modules`, never through `NODE_PATH`.
+ *
+ * DSH exports `NODE_PATH` pointing into the running installation, so a gate
+ * invoked from a DSH session can resolve a package this repository does not
+ * have locally — and would then assert the *live* install's types while the
+ * pinned devDependencies say something else. That is the vacuous-pass shape
+ * §4 exists to prevent, one layer out: the resolver child below gets this
+ * environment with `NODE_PATH` removed, and the version assertion after it
+ * names whichever copy was read either way.
+ */
+const RESOLVE_ENV = Object.fromEntries(
+  Object.entries(process.env).filter(([name]) => name !== "NODE_PATH")
+);
 for (const name of SURFACES) {
   let dir;
   try {
@@ -357,7 +371,7 @@ for (const name of SURFACES) {
           "-e",
           `process.stdout.write(require.resolve(${JSON.stringify(`${name}/package.json`)}))`,
         ],
-        { cwd: ROOT, encoding: "utf8" }
+        { cwd: ROOT, encoding: "utf8", env: RESOLVE_ENV }
       )
     );
   } catch {
@@ -366,6 +380,35 @@ for (const name of SURFACES) {
       `skip  ${name} is not installed, so its surfaces were not checked`
     );
     continue;
+  }
+
+  // Which copy did that resolve to? A devDependency pinned one release behind
+  // — or a stray copy reached through `NODE_PATH` — would make every assertion
+  // below answer about surfaces this repository does not build against, and
+  // "resolution succeeded" is not the fact the check needs. Only an exact pin
+  // is compared: §3 requires the `dsh-*` devDependencies to be one exact
+  // version, and a range is reported rather than judged here.
+  const pinned = (pkg.devDependencies as Record<string, string> | undefined)?.[
+    name
+  ];
+  const resolved: unknown = JSON.parse(
+    readFileSync(join(dir, "package.json"), "utf8")
+  ).version;
+  if (typeof resolved !== "string" || resolved === "") {
+    fail(`${name} resolved to a package with no readable version`);
+  } else if (typeof pinned === "string" && semver.valid(pinned) !== null) {
+    if (resolved !== pinned) {
+      fail(
+        `${name} resolved to ${resolved} but the devDependency pins ${pinned} — ` +
+          "the surface check must read the pinned copy, not the live install"
+      );
+    }
+  } else {
+    notes.push(
+      `skip  ${name}'s devDependency is ${
+        pinned ?? "undeclared"
+      }, so the copy the surface check read (${resolved}) was not compared`
+    );
   }
 
   // Every declaration file, concatenated. Testing only the first one that
