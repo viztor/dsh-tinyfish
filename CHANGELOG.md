@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/viztor/dsh-tinyfish/compare/v0.13.0...v0.13.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** support DSH 0.2.3-alpha.4 alongside 0.2.2-rc.5 ([b98dd97](https://github.com/viztor/dsh-tinyfish/commit/b98dd970a4670f270d656442a5f5df71a7ee1278))
+
 ## [0.13.0](https://github.com/viztor/dsh-tinyfish/compare/v0.12.1...v0.13.0) (2026-10-17)
 
 
