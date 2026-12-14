@@ -1072,7 +1072,7 @@ async function withRetry<T>(
     retryWhen,
     onRetry,
   } = policy;
-  let lastError: TransientWebError | undefined;
+  let lastError: WebError | undefined;
 
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {

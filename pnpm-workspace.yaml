@@ -1,34 +1,24 @@
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-  vite-plus: 1.8.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
 minimumReleaseAgeExclude:
-  - "@deepseek-ai/cordis@4.0.5"
-  - "@deepseek-ai/cordis@4.0.6-alpha.1"
+  - "@types/node@26.6.12"
+  - "@deepseek-ai/cordis@4.0.5 || 4.0.6-alpha.1"
   - "@deepseek-ai/cosmokit@1.8.6"
-  - "@deepseek-ai/dsh-brand@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-brand@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-client-store@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-client-store@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-client-ui-primitives@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-client-ui-primitives@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-credentials@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-credentials@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-launch-environment@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-launch-environment@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-llm@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-llm@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-timeout@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-timeout@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-typert-protocol@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-typert-protocol@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-util-crypto@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-util-crypto@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-util-values@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-util-values@0.2.2-alpha.2"
-  - "@deepseek-ai/dsh-web@0.2.1-rc.2"
-  - "@deepseek-ai/dsh-web@0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-brand@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-client-store@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-client-ui-primitives@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-credentials@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-launch-environment@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-llm@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-timeout@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-typert-protocol@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-util-crypto@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-util-values@0.2.1-rc.2 || 0.2.2-alpha.2"
+  - "@deepseek-ai/dsh-web@0.2.1-rc.2 || 0.2.2-alpha.2"
   - "@deepseek-ai/schemastery@3.18.5"
   - ultracite@8.1.0
+  - "@types/react@19.3.4"
 # vite-plus bundles its own vitest (1.7.0 bundles 5.1.0) and the coverage
 # provider asserts equality at startup: `vp test --coverage` refuses to run when
 # @vitest/coverage-v8 is a different minor. Bumping the provider alone breaks the

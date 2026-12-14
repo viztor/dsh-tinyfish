@@ -1003,7 +1003,7 @@ test("a draft the field cannot parse blocks the save instead of vanishing", asyn
   // text and stop the save, not be silently discarded on write.
   const { component, entry, written } = mount({});
   const injected = entry.inject();
-  const tree = component({
+  component({
     view: "page",
     t: (k: string): string => k,
     useTinyfishCard: (select: (state: TestState) => TestState) =>
@@ -1030,7 +1030,6 @@ test("a draft the field cannot parse blocks the save instead of vanishing", asyn
     true,
     "an unparseable draft is not false"
   );
-  void tree;
   assert.equal(await injected.save(), false, "and the save is refused");
   assert.deepEqual(written, [], "with nothing written");
 });
